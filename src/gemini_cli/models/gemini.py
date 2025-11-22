@@ -365,29 +365,29 @@ class GeminiModel:
                 except ResourceExhausted as quota_error:
                     log.warning(f"Quota exceeded for model '{self.current_model_name}': {quota_error}")
                     # Check if we are already using the fallback
-                    if self.current_model_name == self.FALLBACK_MODEL:
+                    if self.current_model_name == FALLBACK_MODEL:
                         log.error("Quota exceeded even for the fallback model. Cannot proceed.")
                         self.console.print(f"[bold red]API quota exceeded for primary and fallback models. Please check your plan/billing.[/bold red]")
                         # Clean history before returning
                         if self.chat_history[-1]['role'] == 'user': self.chat_history.pop()
                         return f"Error: API quota exceeded for primary and fallback models."
                     else:
-                        log.info(f"Switching to fallback model: {self.FALLBACK_MODEL}")
-                        self.console.print(f"[bold yellow]Quota limit reached for {self.current_model_name}. Switching to fallback model ({self.FALLBACK_MODEL})...[/bold yellow]")
-                        self.current_model_name = self.FALLBACK_MODEL
+                        log.info(f"Switching to fallback model: {FALLBACK_MODEL}")
+                        self.console.print(f"[bold yellow]Quota limit reached for {self.current_model_name}. Switching to fallback model ({FALLBACK_MODEL})...[/bold yellow]")
+                        self.current_model_name = FALLBACK_MODEL
                         try:
                             self._initialize_model_instance() # Recreate model instance with fallback name
                             log.info(f"Successfully switched to and initialized fallback model: {self.current_model_name}")
                             # Important: Clear the last model response (which caused the error) before retrying
-                            if self.chat_history[-1]['role'] == 'model': 
+                            if self.chat_history[-1]['role'] == 'model':
                                last_part = self.chat_history[-1]['parts'][0]
                                # Only pop if it was a failed function call attempt or empty text response leading to error
                                if hasattr(last_part, 'function_call') or not hasattr(last_part, 'text') or not last_part.text:
-                                   self.chat_history.pop() 
+                                   self.chat_history.pop()
                                    log.debug("Removed last model part before retrying with fallback.")
                             continue # Retry the current loop iteration with the new model
                         except Exception as fallback_init_error:
-                            log.error(f"Failed to initialize fallback model '{self.FALLBACK_MODEL}': {fallback_init_error}", exc_info=True)
+                            log.error(f"Failed to initialize fallback model '{FALLBACK_MODEL}': {fallback_init_error}", exc_info=True)
                             self.console.print(f"[bold red]Error switching to fallback model: {fallback_init_error}[/bold red]")
                             if self.chat_history[-1]['role'] == 'user': self.chat_history.pop()
                             return f"Error: Failed to initialize fallback model after quota error."

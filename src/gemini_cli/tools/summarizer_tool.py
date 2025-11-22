@@ -51,6 +51,11 @@ class SummarizeCodeTool(BaseTool):
              log.error("SummarizeCodeTool cannot execute: Model instance not provided.")
              return "Error: Summarization tool not properly configured (missing model instance)."
 
+        # Validate file_path is provided
+        if file_path is None:
+            log.error("SummarizeCodeTool called without file_path parameter.")
+            return "Error: file_path parameter is required."
+
         try:
             # Basic path safety
             if ".." in file_path.split(os.path.sep):
